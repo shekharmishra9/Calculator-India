@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculater India | All-in-One</title>
+    
+    <link rel="icon" href="favicon.ico" type="image/x-icon"> 
+
+    <style>
+        /* --- GLOBAL STYLING --- */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #000; /* Dark Background */
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0px;
+        }
+        
+        /* --- MODE TOGGLE BUTTONS (UPDATED FOR 4 MODES) --- */
+        .mode-toggle {
+            position: absolute;
+            top: 10px;
+            right: 5px;
+            z-index: 10;
+            display: flex;
+            gap: 2px;
+            flex-wrap: wrap; /* Added for smaller screens */
+            justify-content: flex-end;
+            max-width: 95%;
+        }
+        
+        .mode-toggle button {
+            background-color: #ff9500; /* Orange for mode switching */
+            color: #fff;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-bottom: 2px;
+        }
+        
+        .mode-toggle button:hover {
+            background-color: #ffa520;
+        }
+        
+        /* --- MAIN CONTAINERS STYLING --- */
+        .calculator,
+        .converter-section,
+        .currency-section,
+        .finance-section { /* Added Finance Section */
+            width: 100%;
+            max-width: 350px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+            background-color: #1a1a1a;
+            border-radius: 10px;
+            padding: 0px;
+            margin-top: 0px; 
+            margin-bottom: 15px;
+            display: none; /* Initial state handled by JS */
+        }
+        
+        /* Ensure Calculator is visible by default */
+        .calculator {
+             display: block; 
+        }
+
+        /* --- CALCULATOR SPECIFIC STYLING --- */
+        .calculator {
+            padding: 0px;
+            border-radius: 0px; 
+            background-color: #1a1a1a;
+        }
+        .display-container {
+            background-color: #0d0d0d;
+            padding: 1px; 
+            margin-bottom: 22px;
+            border-radius: 0px;
+            overflow: hidden;
+            height: 323px; 
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+        .expression {
+            color: #ccc;
+            text-align: right;
+            font-size: 3em; 
+            min-height: 0px;
+            overflow-x: auto;
+            white-space: nowrap;
+            transition: font-size 0.2s; 
+            line-height: 1.2;
+            outline: none; 
+            padding-right: 5px; 
+        }
+        .result {
+            color: #fff;
+            font-size: 1.5em; 
+            text-align: right;
+            min-height: 0px;
+            line-height: 1.2;
+        }
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            padding: 5px;
+        }
+        .btn {
+            background-color: #333333;
+            border: none;
+            border-radius: 50%; 
+            color: #fff;
+            font-size: 2em;
+            padding: 20px;
+            cursor: pointer;
+            transition: background-color 0.01s;
+            height: 70px; 
+            width: 70px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            line-height: 1;
+        }
+        .btn.operator { background-color: #ff9500; color: #fff; }
+        .btn.clear { background-color: #cc3737; }
+        .btn.backspace { background-color: #005f9c; font-size: 1.8em; }
+        .btn.equal { 
+            background-color: #007aff; 
+            grid-row: span 2; 
+            height: auto; 
+            border-radius: 10px; 
+        }
+        .btn:hover { background-color: #555555; }
+        .btn.equal:hover { background-color: #1a8bff; }
+
+
+        /* --- UNIT CONVERTER STYLING --- */
+        .converter-section {
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .converter-section h1 {
+            text-align: center;
+            color: #ff9500; 
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 3em;
+        }
+        .converter-section label {
+            display: block;
+            margin-bottom: 0px;
+            font-weight: 400;
+            color: #ccc;
+            font-size: 0.9em;
+        }
+        .converter-section input[type="number"], 
+        .converter-section select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #333;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 1em;
+            background-color: #0d0d0d;
+            color: #fff;
+            margin-bottom: 15px;
+            -webkit-appearance: none; 
+        }
+        .converter-section input[type="number"]:focus, 
+        .converter-section select:focus {
+            border-color: #007aff;
+            outline: none;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+        }
+        .converter-section .result {
+            margin-top: -7px;
+            padding: 15px;
+            background-color: #0d0d0d;
+            border: 1px solid #333;
+            border-radius: 5px;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #007aff;
+            text-align: center;
+        }
+        
+        /* --- CURRENCY CONVERTER STYLING (INTEGRATED) --- */
+        .currency-section {
+            margin-top: 62px;
+            padding: 0px 0px;
+            border-radius: 20px;
+        }
+        .currency-section .header {
+            display: none; 
+        }
+        .currency-section .container {
+            width: 100%;
+            max-width: 350px;
+            padding: 0px;
+        }
+        
+        /* Currency Box & Value Styles */
+        .currency-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #1a1a1a;
+            border-radius: 0;
+            padding: 11.8px 0;
+            margin-bottom: 0;
+            cursor: pointer;
+            transition: 0.2s;
+            border-bottom: 0px solid #333; 
+            user-select: none; 
+            -webkit-user-select: none; 
+        }
+        .currency-value {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+        }
+        .currency-value .main {
+            font-size: 30px;
+            font-weight: bold;
+            color: #fff;
+        }
+        .currency-box.active {
+            outline: none;
+            background-color: #2a2a2a; 
+        }
+        .currency-section > .currency-box:last-of-type {
+            border-bottom: none;
+        }
+        
+        .currency-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-grow: 1;
+        }
+        .currency-info img {
+            width: 45px;
+            height: 35px;
+            border-radius: 3px;
+        }
+        .currency-text {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 8px;
+            font-size: 20px;
+        }
+        .currency-text .code {
+            font-weight: bold;
+        }
+        .currency-text .arrow {
+            color: #4da3ff;
+            font-size: 18px;
+        }
+        .currency-subtext {
+            font-size: 13px;
+            color: #aaa;
+            display: flex;
+            justify-content: flex-end;
+            gap: 5px;
+            margin-top: 2px;
+        }
+        .keyboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 30px;
+            padding: 10px;
+        }
+        .key {
+            background-color: #333;
+            border-radius: 50%;
+            height: 80px;
+            width: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            margin: 0 auto;
+            user-select: none;
+            transition: background 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
+        }
+        .key:active {
+            background-color: #555;
+        }
+        .key-blue {
+            color: #4da3ff;
+        }
+        
+        /* Currency List Modal Styles (Unchanged) */
+        .currency-list-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 1000;
+            display: none; 
+            flex-direction: column;
+            padding: 0;
+        }
+        .currency-list-modal.show {
+            display: flex;
+        }
+        .modal-header {
+            background-color: #1a1a1a;
+            padding: 15px 20px;
+            border-bottom: 1px solid #333;
+        }
+        .search-bar {
+            background-color: #1a1a1a;
+            padding: 10px 20px 15px;
+            border-bottom: 1px solid #333;
+        }
+        .search-bar input {
+            background: #0d0d0d;
+            border: none;
+        }
+        .currency-list-content {
+            padding: 0 0 10px 20px;
+            background-color: #000;
+            flex-grow: 1;
+            overflow-y: auto;
+            position: relative;
+            padding-right: 40px; 
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .currency-list-content::-webkit-scrollbar {
+            display: none;
+        }
+        .list-alpha-header {
+            color: #555;
+            padding: 15px 0 5px; 
+            font-size: 18px;
+        }
+        .currency-list-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            cursor: pointer;
+            transition: background 0.1s;
+            justify-content: space-between;
+            border-bottom: 1px solid #111;
+        }
+        .currency-list-item:hover {
+            background: #0a0a0a;
+        }
+        .list-item-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .list-item-info img {
+            width: 35px;
+            height: 25px;
+            border-radius: 3px;
+        }
+        .alpha-index {
+            position: absolute; 
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            font-size: 12px;
+            gap: 0;
+            padding: 5px 0; 
+            user-select: none;
+            border-radius: 5px;
+            max-height: 90%; 
+            overflow-y: hidden; 
+            background: rgba(0, 0, 0, 0.2); 
+        }
+        .alpha-index a {
+            color: #ff9500;
+            text-decoration: none;
+            padding: 1px 5px;
+            cursor: pointer;
+            line-height: 1.2;
+            text-align: center;
+            font-weight: bold;
+            display: block;
+        }
+        
+        /* Cursor Blinking (Kept as is) */
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: white; }
+        }
+        .main.cursor-visible {
+            border-right: 2px solid transparent; 
+            animation: blink-caret 0.75s step-end infinite;
+        }
+
+        /* --- FINANCE CALCULATOR STYLING (NEW) --- */
+        .finance-section {
+             background: #1a1a1a; /* Match other sections */
+             padding: 20px;
+             margin-top: 39px;
+        }
+        .finance-section h2 {
+            text-align: center;
+            color: #66fcf1;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        .finance-section .tab-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .finance-section .tab-buttons button {
+            flex: 1;
+            background: #45a29e;
+            border: none;
+            color: white;
+            padding: 10px 5px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+            border-radius: 8px;
+            margin: 0 4px;
+            font-size: 0.8em;
+        }
+        .finance-section .tab-buttons button.active {
+            background: #66fcf1;
+            color: #000;
+        }
+        .finance-section .calculator {
+            display: none;
+            animation: none; /* Removed fadeIn for simplicity */
+        }
+        .finance-section .calculator.active {
+            display: block;
+        }
+        .finance-section label {
+            display: block;
+            margin: 10px 0 5px;
+            color: #ccc;
+        }
+        .finance-section input, 
+        .finance-section select {
+            width: 100%;
+            padding: 8px;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+            background: #0d0d0d;
+            color: #fff;
+            box-sizing: border-box;
+        }
+        .finance-section button.calculate {
+            width: 100%;
+            background: #007aff; /* Changed color to match primary calc button */
+            color: #fff;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            margin-top: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .finance-section button.calculate:hover {
+             background: #1a8bff;
+        }
+        .finance-section .result {
+            background: #0d0d0d;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #007aff; 
+        }
+        .finance-section .result h3 {
+            color: #66fcf1;
+            margin-top: 0;
+            font-size: 1.1em;
+        }
+        .finance-section .result p {
+            margin: 5px 0;
+            font-size: 0.9em;
+        }
+
+        /* Original Branding CSS */
+        .branding {
+            text-align: center;
+            margin-top: -15px; 
+            margin-bottom: 15px; 
+            color: #ccc;
+        }
+        .branding-text {
+            font-size: 1.2em;
+            font-weight: bold;
+            display: block;
+            margin-top: 0px;
+            padding: 0px 0px;
+            color: #fff;
+            text-shadow: 
+                -1px -1px 0 #FFC107,
+                1px -1px 0 #FFC107,
+                -1px 1px 0 #DC3545,
+                1px 1px 0 #DC3545,
+                0 0 5px rgba(255, 255, 255, 0.5);
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="mode-toggle">
+    <button id="financeToggleButton" onclick="toggleMode(3)">📊 Finance Calculator</button> <button id="currencyToggleButton" onclick="toggleMode(2)">💲 Currency Converter</button>
+    <button id="unitToggleButton" onclick="toggleMode(1)">🔗 Unit Converter</button>
+</div>
+
+<div class="calculator" id="calculator">
+    <div class="display-container">
+        <div class="expression" id="expression" contenteditable="true" inputmode="none" tabindex="0">0</div>
+        <div class="result" id="result"></div>
+    </div>
+    
+    <div class="buttons">
+        <button class="btn clear" onclick="clearDisplay()">C</button>
+        <button class="btn operator" onclick="appendToDisplay('/')">÷</button>
+        <button class="btn operator" onclick="appendToDisplay('*')">×</button>
+        <button class="btn backspace" onclick="backspace()">⌫</button>
+        
+        <button class="btn" onclick="appendToDisplay('7')">7</button>
+        <button class="btn" onclick="appendToDisplay('8')">8</button>
+        <button class="btn" onclick="appendToDisplay('9')">9</button>
+        <button class="btn operator" onclick="appendToDisplay('-')">−</button>
+        
+        <button class="btn" onclick="appendToDisplay('4')">4</button>
+        <button class="btn" onclick="appendToDisplay('5')">5</button>
+        <button class="btn" onclick="appendToDisplay('6')">6</button>
+        <button class="btn operator" onclick="appendToDisplay('+')">+</button>
+        
+        <button class="btn" onclick="appendToDisplay('1')">1</button>
+        <button class="btn" onclick="appendToDisplay('2')">2</button>
+        <button class="btn" onclick="appendToDisplay('3')">3</button>
+        
+        <button class="btn equal" onclick="calculate()">=</button>
+        
+        <button class="btn operator" onclick="handlePercentage()">%</button> 
+        <button class="btn" onclick="appendToDisplay('0')">0</button>
+        <button class="btn" onclick="appendToDisplay('.')">.</button>
+    </div>
+</div>
+
+<div class="converter-section" id="converter-section">
+    <h1>✨ Unit Converter</h1>
+
+    <div class="select-group">
+        <label for="categorySelect">Select Category:</label>
+        <select id="categorySelect" onchange="populateUnits()">
+            <option value="">-- Select Category --</option>
+            <option value="length">⚖️ 1. Length / Distance</option>
+            <option value="area">⚙️ 2. Area</option>
+            <option value="volume">⚗️ 3. Volume / Capacity</option>
+            <option value="mass">⚖️ 4. Mass / Weight</option>
+            <option value="temperature">🌡️ 5. Temperature</option>
+            <option value="time">⏱️ 6. Time</option>
+            <option value="speed">⚡ 7. Speed</option>
+            <option value="energy">🔋 8. Energy</option>
+            <option value="power">🔌 9. Power</option>
+            <option value="pressure">💧 10. Pressure</option>
+            <option value="digital_storage">⚡ 11. Digital Storage (Data Size)</option>
+            <option value="fuel_consumption">💡 12. Fuel Consumption</option>
+            <option value="density">💵 13. Density</option>
+        </select>
+    </div>
+
+    <div class="input-group">
+        <label for="inputUnit">From Unit:</label>
+        <select id="inputUnit" onchange="convertUnit()"></select>
+    </div>
+
+    <div class="input-group">
+        <label for="outputUnit">To Unit:</label>
+        <select id="outputUnit" onchange="convertUnit()"></select>
+    </div>
+
+    <div class="input-group">
+        <label for="inputValue">Enter Value:</label>
+        <input type="number" id="inputValue" placeholder="0" oninput="convertUnit()">
+    </div>
+
+    <div class="result">
+        <span id="outputValue">Result: 0</span>
+    </div>
+</div>
+
+<div class="currency-section" id="currency-section">
+    <div class="container">
+      <div class="header">
+        <div class="header-left">
+            <span>←</span>
+            <div>Currency Converter</div>
+        </div>
+        <div class="menu-button" id="kebabMenu">
+            ⋮
+        </div>
+        <div class="dropdown-menu" id="dropdownMenu">
+            <div class="menu-info" id="lastUpdatedInfo">Last Updated: N/A</div>
+        </div>
+      </div>
+    
+      <div class="selector">
+        <select id="fromCurrency" style="display:none;"><option value="INR">INR</option></select>
+        <select id="toCurrency" style="display:none;"><option value="USD">USD</option></select>
+      </div>
+    
+      <div class="currency-box active" id="fromBox">
+        <div class="currency-info">
+          <img id="fromFlag" src="https://flagcdn.com/w40/in.png">
+          <div class="currency-text">
+            <div class="code" id="fromCode">INR</div>
+            <div class="arrow">▶</div>
+          </div>
+        </div>
+        <div class="currency-value">
+          <div class="main cursor-visible" id="fromValue">0</div> 
+          <div class="currency-subtext">
+            <span id="fromName">Indian Rupee</span>
+            <span id="fromSymbol">₹</span>
+          </div>
+        </div>
+      </div>
+    
+      <div class="currency-box" id="toBox">
+        <div class="currency-info">
+          <img id="toFlag" src="https://flagcdn.com/w40/us.png">
+          <div class="currency-text">
+            <div class="code" id="toCode">USD</div>
+            <div class="arrow">▶</div>
+          </div>
+        </div>
+        <div class="currency-value">
+          <div class="main" id="toValue">0</div>
+          <div class="currency-subtext">
+            <span id="toName">United States Dollar</span>
+            <span id="toSymbol">$</span>
+          </div>
+        </div>
+      </div>
+    
+      <div class="keyboard">
+        <div class="key" onclick="handleKey('7')">7</div>
+        <div class="key" onclick="handleKey('8')">8</div>
+        <div class="key" onclick="handleKey('9')">9</div>
+        <div class="key" onclick="handleKey('4')">4</div>
+        <div class="key" onclick="handleKey('5')">5</div>
+        <div class="key" onclick="handleKey('6')">6</div>
+        <div class="key" onclick="handleKey('1')">1</div>
+        <div class="key" onclick="handleKey('2')">2</div>
+        <div class="key" onclick="handleKey('3')">3</div>
+        <div class="key" onclick="handleKey('00')">00</div>
+        <div class="key" onclick="handleKey('0')">0</div>
+        <div class="key" onclick="handleKey('.')">.</div>
+        <div class="key key-blue" id="acKey" onclick="handleKey('AC')">AC</div>
+        <div class="key key-blue" id="delKey" onclick="handleKey('DEL')">⌫</div>
+      </div>
+    </div>
+</div>
+
+<div class="finance-section" id="finance-section">
+    <div class="container">
+        <h2>📊 Finance Calculator</h2>
+
+        <div class="tab-buttons">
+            <button class="tab-btn active" onclick="showFinanceTab('emi', this)">EMI Calculator</button>
+            <button class="tab-btn" onclick="showFinanceTab('si', this)">Simple Interest</button>
+            <button class="tab-btn" onclick="showFinanceTab('ci', this)">Compound Interest</button>
+        </div>
+
+        <div id="emi" class="calculator active">
+            <label>Loan Amount (₹)</label>
+            <input type="number" id="loanAmount" placeholder="Enter amount">
+            <label>Annual Interest Rate (%)</label>
+            <input type="number" id="interestRate" placeholder="Enter rate">
+            <label>Loan Tenure (Years)</label>
+            <input type="number" id="loanTenure" placeholder="Enter years">
+            <button class="calculate" onclick="calculateEMI_Finance()">Calculate EMI</button>
+            <div class="result" id="emiResult_Finance"></div>
+        </div>
+
+        <div id="si" class="calculator">
+            <label>Principal Amount (₹)</label>
+            <input type="number" id="siPrincipal" placeholder="Enter amount">
+            <label>Rate of Interest (%)</label>
+            <input type="number" id="siRate" placeholder="Enter rate">
+            <label>Time (Years)</label>
+            <input type="number" id="siTime" placeholder="Enter years">
+            <button class="calculate" onclick="calculateSI_Finance()">Calculate Simple Interest</button>
+            <div class="result" id="siResult_Finance"></div>
+        </div>
+
+        <div id="ci" class="calculator">
+            <label>Principal Amount (₹)</label>
+            <input type="number" id="ciPrincipal" placeholder="Enter amount">
+            <label>Rate of Interest (%)</label>
+            <input type="number" id="ciRate" placeholder="Enter rate">
+            <label>Time (Years)</label>
+            <input type="number" id="ciTime" placeholder="Enter years">
+            <label>Compounding Frequency</label>
+            <select id="ciFreq">
+                <option value="1">Yearly</option>
+                <option value="2">Half-Yearly</option>
+                <option value="4">Quarterly</option>
+                <option value="12">Monthly</option>
+                <option value="365">Daily</option>
+            </select>
+            <button class="calculate" onclick="calculateCI_Finance()">Calculate Compound Interest</button>
+            <div class="result" id="ciResult_Finance"></div>
+        </div>
+    </div>
+</div>
+<div class="currency-list-modal" id="currencyListModal">
+    <div class="modal-header">
+        <span onclick="closeCurrencyList()">←</span>
+        <div>Select Currency</div>
+    </div>
+    <div class="search-bar">
+        <input type="text" id="currencySearch" placeholder="Search currency name or code" oninput="filterCurrencies()">
+    </div>
+    <div class="currency-list-content" id="currencyListContent">
+        </div>
+    <div class="alpha-index" id="alphaIndex">
+    </div>
+</div>
+
+<div class="branding" id="persistent-branding">
+    <span class="branding-text">Made in India 🇮🇳</span>
+    <span class="branding-text" style="font-size: 1.1em; color: #DC3545; text-shadow: none;">Developed by Shekhar Mishra</span>
+</div>
+
+<script>
+    // --- MODE TOGGLE LOGIC (UPDATED FOR 4 MODES) ---
+    const calculator = document.getElementById('calculator');
+    const converterSection = document.getElementById('converter-section');
+    const currencySection = document.getElementById('currency-section');
+    const financeSection = document.getElementById('finance-section'); // NEW
+    
+    const unitToggleButton = document.getElementById('unitToggleButton');
+    const currencyToggleButton = document.getElementById('currencyToggleButton');
+    const financeToggleButton = document.getElementById('financeToggleButton'); // NEW
+    
+    // 0: Calculator, 1: Unit Converter, 2: Currency Converter, 3: Finance Calculator (NEW)
+    let currentMode = 0; 
+
+    function toggleMode(targetMode) {
+        if (targetMode === currentMode) {
+            currentMode = 0; 
+        } else {
+            currentMode = targetMode;
+        }
+
+        // Hide all
+        calculator.style.display = 'none';
+        converterSection.style.display = 'none';
+        currencySection.style.display = 'none';
+        financeSection.style.display = 'none'; // NEW HIDE
+
+        // Reset button texts
+        unitToggleButton.textContent = '🔗 Unit Converter';
+        currencyToggleButton.textContent = '💲 Currency Converter';
+        financeToggleButton.textContent = '📊 Finance Calculator'; // NEW RESET
+        
+        unitToggleButton.style.backgroundColor = '#ff9500';
+        currencyToggleButton.style.backgroundColor = '#ff9500';
+        financeToggleButton.style.backgroundColor = '#ff9500'; // NEW RESET COLOR
+
+        // Show active mode
+        if (currentMode === 0) {
+            calculator.style.display = 'block';
+            calculator.focus();
+        } else if (currentMode === 1) {
+            converterSection.style.display = 'block';
+            unitToggleButton.textContent = '🔢 Calculator';
+            unitToggleButton.style.backgroundColor = '#007aff';
+            populateUnits();
+        } else if (currentMode === 2) {
+            currencySection.style.display = 'block';
+            currencyToggleButton.textContent = '🔢 Calculator';
+            currencyToggleButton.style.backgroundColor = '#007aff';
+            initializeCurrencyConverterListeners(); 
+            updateUI();
+            setActiveBox('from');
+        } else if (currentMode === 3) { // NEW MODE 3
+            financeSection.style.display = 'block';
+            financeToggleButton.textContent = '🔢 Calculator';
+            financeToggleButton.style.backgroundColor = '#007aff';
+            // Set default tab for Finance Calculator
+            showFinanceTab('emi', financeToggleButton); 
+        }
+    }
+
+
+    // --- CALCULATOR LOGIC (MODE 0) ---
+    let expressionElement = document.getElementById('expression');
+    let resultElement = document.getElementById('result');
+    let lastResult = ''; 
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        // initializeCurrencyConverterListeners is removed from here to prevent duplication
+        // It's called only when mode 2 is selected.
+        toggleMode(0); // Start in Calculator mode
+        expressionElement.focus();
+        // Since original Finance Calculator was expecting a container, we adjust the default view
+        const financeContainer = financeSection.querySelector('.container');
+        if (financeContainer) {
+             financeContainer.classList.add('container'); // Ensure correct styling
+        }
+    });
+    
+    // Calculator focus/input/keydown logic remains the same
+    expressionElement.onfocus = () => {
+        window.scrollTo(0, 0);
+        document.body.scrollTop = 0; 
+    };
+
+    expressionElement.addEventListener('input', () => {
+        let rawText = expressionElement.textContent;
+        rawText = rawText.replace(/\n/g, '').replace(/\s+/g, ' '); 
+        expressionElement.textContent = rawText; 
+        processExpressionChange(); 
+    });
+
+    expressionElement.addEventListener('keydown', (e) => {
+        const allowedKeys = ['Enter', 'Backspace', 'ArrowLeft', 'ArrowRight', 'Delete', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '+', '-', '*', '/'];
+        
+        if (!allowedKeys.includes(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+             e.preventDefault();
+        }
+        
+        if (e.key === 'Enter') {
+            e.preventDefault(); 
+            calculate();
+        }
+    });
+
+    function safeEval(expr) {
+        let cleanExpr = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+        if (!cleanExpr.match(/[+\-*/%]/) && cleanExpr !== '') {
+            return ''; 
+        }
+        if (cleanExpr.match(/[+\-*/%]$/)) return ''; 
+        if (cleanExpr.match(/[+\-*/%]{2,}/)) return 'Error';
+        try {
+            const result = new Function('return ' + cleanExpr)();
+            return parseFloat(result.toFixed(10)).toString();
+        } catch(e) {
+            return 'Error';
+        }
+    }
+
+    function adjustFontSize(text) {
+        const textLength = text.length;
+        if (textLength > 15 && textLength <= 22) {
+            expressionElement.style.fontSize = '2em';
+        } else if (textLength > 22) {
+             expressionElement.style.fontSize = '1.5em';
+        } else {
+            expressionElement.style.fontSize = '3em';
+        }
+    }
+
+    function insertAtCursor(value) {
+        expressionElement.focus();
+        if (lastResult !== '') {
+            expressionElement.textContent = lastResult;
+            lastResult = '';
+        }
+        if (expressionElement.textContent === '0' && !['.', '+', '−', '×', '÷', '%'].includes(value)) {
+             expressionElement.textContent = '';
+        }
+        if (value === '.') {
+            const currentText = expressionElement.textContent;
+            const cursorIndex = getCursorPosition();
+            const textBeforeCursor = currentText.substring(0, cursorIndex);
+            const parts = textBeforeCursor.split(/[\+\-×÷]/);
+            const currentNumber = parts[parts.length - 1];
+            if (currentNumber.includes('.')) {
+                return;
+            }
+        }
+        document.execCommand('insertText', false, value);
+        processExpressionChange();
+    }
+    
+    function getCursorPosition() {
+        const selection = window.getSelection();
+        if (selection.rangeCount > 0) {
+            const range = selection.getRangeAt(0);
+            return range.startOffset;
+        }
+        return 0;
+    }
+
+    function processExpressionChange() {
+        let currentExpression = expressionElement.textContent.trim();
+        
+        if (currentExpression === '') {
+            expressionElement.textContent = '0';
+            currentExpression = '0';
+        }
+        
+        if (currentExpression.length > 1 && currentExpression.startsWith('0') && !currentExpression.startsWith('0.')) {
+            currentExpression = currentExpression.replace(/^0+/, '');
+            expressionElement.textContent = currentExpression;
+        }
+
+        adjustFontSize(currentExpression); 
+
+        const tempResult = safeEval(currentExpression);
+        
+        if (tempResult !== 'Error' && tempResult !== '') {
+            resultElement.textContent = '= ' + tempResult;
+        } else {
+            resultElement.textContent = '';
+        }
+        
+        if (currentExpression === 'Error') {
+            clearDisplay();
+        }
+    }
+
+    function appendToDisplay(value) {
+        if (value === '*') value = '×';
+        if (value === '/') value = '÷';
+        if (value === '-') value = '−';
+        insertAtCursor(value); 
+    }
+
+    function clearDisplay() {
+        expressionElement.textContent = '0';
+        resultElement.textContent = '';
+        lastResult = '';
+        expressionElement.style.fontSize = '3em';
+        expressionElement.focus();
+    }
+
+    function backspace() {
+        document.execCommand('deleteBackward', false, null);
+        processExpressionChange();
+    }
+    
+    function handlePercentage() {
+        let currentExpression = expressionElement.textContent.trim();
+        
+        if (currentExpression === '' || currentExpression === '0') {
+            expressionElement.textContent = '0';
+            return;
+        }
+        
+        if (lastResult !== '') {
+            currentExpression = lastResult;
+            lastResult = '';
+        }
+
+        const match = currentExpression.match(/([+\-×÷])?\s*([\d\.]+)$/);
+
+        if (!match) {
+            const result = parseFloat(currentExpression) / 100;
+            currentExpression = parseFloat(result.toFixed(10)).toString();
+            expressionElement.textContent = currentExpression;
+            resultElement.textContent = ''; 
+            lastResult = currentExpression;
+            adjustFontSize(currentExpression);
+            return;
+        }
+
+        const operator = match[1]; 
+        const numberString = match[2]; 
+
+        if (operator) {
+            const baseExpression = currentExpression.substring(0, currentExpression.length - match[0].length);
+            const baseValue = parseFloat(safeEval(baseExpression) || 0);
+            const percentageOperand = parseFloat(numberString); 
+            
+            let finalValue;
+            
+            if (operator === '+' || operator === '−') {
+                finalValue = baseValue * (percentageOperand / 100);
+            } else {
+                 finalValue = percentageOperand / 100;
+            }
+            
+            let newExpression = baseExpression + operator + parseFloat(finalValue.toFixed(10)).toString();
+            
+            expressionElement.textContent = newExpression;
+            
+            const tempResult = safeEval(newExpression);
+            if (tempResult !== 'Error' && tempResult !== '') {
+                resultElement.textContent = '= ' + tempResult;
+            } else {
+                resultElement.textContent = '';
+            }
+
+        } else {
+            const result = parseFloat(numberString) / 100;
+            currentExpression = parseFloat(result.toFixed(10)).toString();
+            expressionElement.textContent = currentExpression;
+            resultElement.textContent = '';
+            lastResult = currentExpression;
+        }
+        
+        adjustFontSize(expressionElement.textContent.trim());
+    }
+
+
+    function calculate() {
+        let currentExpression = expressionElement.textContent.trim();
+
+        if (currentExpression === '' || currentExpression === '0') return;
+
+        const finalResult = safeEval(currentExpression);
+
+        if (finalResult === 'Error' || finalResult === '') {
+            expressionElement.textContent = 'Error';
+            resultElement.textContent = '';
+            lastResult = '';
+            expressionElement.focus();
+        } else {
+            expressionElement.textContent = finalResult; 
+            resultElement.textContent = ''; 
+            lastResult = finalResult; 
+            expressionElement.style.fontSize = '3em';
+            setCursorToEnd();
+        }
+    }
+    
+    function setCursorToEnd() {
+        expressionElement.focus();
+        const range = document.createRange();
+        range.selectNodeContents(expressionElement);
+        range.collapse(false); 
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+    }
+
+    // --- UNIT CONVERTER LOGIC (MODE 1) ---
+    const conversionUnits = {
+        'length': {
+            'Millimeter (mm)': 1, 'Centimeter (cm)': 10, 'Meter (m)': 1000, 'Kilometer (km)': 1000000, 'Inch (in)': 25.4, 'Foot (ft)': 304.8, 'Yard (yd)': 914.4, 'Mile (mi)': 1609344, 'Nautical Mile (nmi)': 1852000
+        }, 'area': {
+            'Square millimeter (mm²)': 1, 'Square centimeter (cm²)': 100, 'Square meter (m²)': 1000000, 'Square kilometer (km²)': 1000000000000, 'Square inch (in²)': 645.16, 'Square foot (ft²)': 92903.04, 'Square yard (yd²)': 836127.36, 'Acre': 4046856422.4, 'Hectare (ha)': 10000000000 
+        }, 'volume': {
+            'Milliliter (mL)': 1, 'Liter (L)': 1000, 'Cubic centimeter (cm³)': 1, 'Cubic meter (m³)': 1000000, 'Cubic inch (in³)': 16.3871, 'Cubic foot (ft³)': 28316.8, 'Gallon (US/UK)': 3785.41, 'Pint': 473.176, 'Quart': 946.353 
+        }, 'mass': {
+            'Milligram (mg)': 1, 'Gram (g)': 1000, 'Kilogram (kg)': 1000000, 'Metric Ton (t)': 1000000000, 'Ounce (oz)': 28349.5, 'Pound (lb)': 453592.37, 'Stone': 6350293.18
+        }, 'temperature': {
+            'Celsius (°C)': 'C', 'Fahrenheit (°F)': 'F', 'Kelvin (K)': 'K'
+        }, 'time': {
+            'Millisecond (ms)': 1, 'Second (s)': 1000, 'Minute (min)': 60000, 'Hour (h)': 3600000, 'Day (d)': 86400000, 'Week': 604800000, 'Month': 2629800000, 'Year': 31557600000 
+        }, 'speed': {
+            'Meters per second (m/s)': 1, 'Kilometers per hour (km/h)': 1/3.6, 'Miles per hour (mph)': 0.44704, 'Knots': 0.514444, 'Feet per second (ft/s)': 0.3048 
+        }, 'energy': {
+            'Joule (J)': 1, 'Kilojoule (kJ)': 1000, 'Calorie (cal)': 4.184, 'Kilocalorie (kcal)': 4184, 'Watt-hour (Wh)': 3600, 'Kilowatt-hour (kWh)': 3600000, 'BTU (British Thermal Unit)': 1055.06
+        }, 'power': {
+            'Watt (W)': 1, 'Kilowatt (kW)': 1000, 'Horsepower (hp)': 745.7, 'Megawatt (MW)': 1000000
+        }, 'pressure': {
+            'Pascal (Pa)': 1, 'Bar': 100000, 'Atmosphere (atm)': 101325, 'Torr (mmHg)': 133.322, 'psi (pounds per square inch)': 6894.76
+        }, 'digital_storage': {
+            'Bit (b)': 1, 'Byte (B)': 8, 'Kilobyte (KB)': 8192, 'Megabyte (MB)': 8388608, 'Gigabyte (GB)': 8589934592, 'Terabyte (TB)': 8796093022208
+        }, 'fuel_consumption': {
+            'Kilometers per liter (km/L)': 1, 'Liters per 100 km (L/100km)': 'L/100km', 'Miles per gallon (mpg)': 'mpg' 
+        }, 'density': {
+            'Kilogram per cubic meter (kg/m³)': 1, 'Gram per cubic centimeter (g/cm³)': 1000, 'Pound per cubic foot (lb/ft³)': 16.0185
+        }
+    };
+    const categorySelect = document.getElementById('categorySelect');
+    const inputUnitSelect = document.getElementById('inputUnit');
+    const outputUnitSelect = document.getElementById('outputUnit');
+    const inputValue = document.getElementById('inputValue');
+    const outputValueSpan = document.getElementById('outputValue');
+
+    function populateUnits() {
+        const category = categorySelect.value;
+        const units = category ? Object.keys(conversionUnits[category]) : [];
+        inputUnitSelect.innerHTML = '';
+        outputUnitSelect.innerHTML = '';
+        if (!category) {
+             inputUnitSelect.innerHTML = '<option value="">-- Select Unit --</option>';
+             outputUnitSelect.innerHTML = '<option value="">-- Select Unit --</option>';
+             outputValueSpan.textContent = 'Result: 0';
+             return;
+        }
+        units.forEach(unit => {
+            const option1 = document.createElement('option');
+            option1.value = unit;
+            option1.textContent = unit;
+            inputUnitSelect.appendChild(option1);
+            const option2 = document.createElement('option');
+            option2.value = unit;
+            option2.textContent = unit;
+            outputUnitSelect.appendChild(option2);
+        });
+        if (units.length > 1) {
+            outputUnitSelect.value = units[1];
+        } else if (units.length === 1) {
+            outputUnitSelect.value = units[0];
+        }
+        convertUnit();
+    }
+
+    function convertUnit() {
+        const category = categorySelect.value;
+        const fromUnit = inputUnitSelect.value;
+        const toUnit = outputUnitSelect.value;
+        const value = parseFloat(inputValue.value);
+        let result = 0;
+        if (!category || !fromUnit || !toUnit || isNaN(value)) {
+            outputValueSpan.textContent = 'Result: 0';
+            return;
+        }
+
+        if (category === 'temperature') {
+            result = convertTemperature(value, fromUnit, toUnit);
+        } else if (category === 'fuel_consumption') {
+            result = convertFuelConsumption(value, fromUnit, toUnit);
+        } else {
+            const fromFactor = conversionUnits[category][fromUnit];
+            const toFactor = conversionUnits[category][toUnit];
+            const baseValue = value * fromFactor;
+            result = baseValue / toFactor;
+        }
+        outputValueSpan.textContent = `Result: ${result.toFixed(6)}`;
+    }
+
+    function convertTemperature(value, fromUnit, toUnit) {
+        let celsius = 0;
+        if (fromUnit === 'Celsius (°C)') {
+            celsius = value;
+        } else if (fromUnit === 'Fahrenheit (°F)') {
+            celsius = (value - 32) * (5 / 9);
+        } else if (fromUnit === 'Kelvin (K)') {
+            celsius = value - 273.15;
+        }
+        if (toUnit === 'Celsius (°C)') {
+            return celsius;
+        } else if (toUnit === 'Fahrenheit (°F)') {
+            return (celsius * (9 / 5)) + 32;
+        } else if (toUnit === 'Kelvin (K)') {
+            return celsius + 273.15;
+        }
+    }
+
+    function convertFuelConsumption(value, fromUnit, toUnit) {
+        let kmPerL = 0;
+        if (fromUnit === 'Kilometers per liter (km/L)') {
+            kmPerL = value;
+        } else if (fromUnit === 'Liters per 100 km (L/100km)') {
+            kmPerL = value > 0 ? 100 / value : 0;
+        } else if (fromUnit === 'Miles per gallon (mpg)') {
+            kmPerL = value * 0.4251437;
+        }
+        if (toUnit === 'Kilometers per liter (km/L)') {
+            return kmPerL;
+        } else if (toUnit === 'Liters per 100 km (L/100km)') {
+            return kmPerL > 0 ? 100 / kmPerL : 0;
+        } else if (toUnit === 'Miles per gallon (mpg)') {
+            return kmPerL / 0.4251437;
+        }
+    }
+
+
+    // --- CURRENCY CONVERTER LOGIC (MODE 2) ---
+    const kebabMenu = document.getElementById("kebabMenu");
+    const dropdownMenu = document.getElementById("dropdownMenu");
+    const lastUpdatedInfo = document.getElementById("lastUpdatedInfo");
+
+    const fromValue = document.getElementById("fromValue");
+    const toValue = document.getElementById("toValue");
+    const fromBox = document.getElementById("fromBox");
+    const toBox = document.getElementById("toBox");
+
+    const fromFlag = document.getElementById("fromFlag");
+    const toFlag = document.getElementById("toFlag");
+    const fromCode = document.getElementById("fromCode");
+    const toCode = document.getElementById("toCode");
+    const fromName = document.getElementById("fromName");
+    const toName = document.getElementById("toName");
+    const fromSymbol = document.getElementById("fromSymbol");
+    const toSymbol = document.getElementById("toSymbol");
+
+    const currencyListModal = document.getElementById("currencyListModal");
+    const currencyListContent = document.getElementById("currencyListContent");
+    const currencySearch = document.getElementById("currencySearch");
+    const alphaIndex = document.getElementById("alphaIndex");
+
+    let activeBox = "from";
+    let targetCurrencyToUpdate = null; 
+    
+    let fromAmount = "0";
+    let toAmount = "0"; 
+
+    // Setting the dynamic update date
+    const today = new Date();
+    const formattedDate = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+    lastUpdatedInfo.textContent = `Approx. Rates based on: ${formattedDate}`;
+
+    // --- Currency Data (Unchanged) ---
+    const currencies = {
+        INR: { name: "Indian Rupee", flag: "in", rate: 1, symbol: "₹" },
+        USD: { name: "United States Dollar", flag: "us", rate: 0.0113, symbol: "$" },
+        EUR: { name: "Euro", flag: "eu", rate: 0.0097, symbol: "€" },
+        CNY: { name: "China Yuan", flag: "cn", rate: 0.081, symbol: "¥" },
+        RUB: { name: "Russia Ruble", flag: "ru", rate: 1.055, symbol: "₽" },
+        AED: { name: "UAE Dirham", flag: "ae", rate: 0.0441, symbol: "د.إ" }, AFN: { name: "Afghan Afghani", flag: "af", rate: 0.923, symbol: "؋" },
+        ALL: { name: "Albanian Lek", flag: "al", rate: 1.002, symbol: "Lek" }, AMD: { name: "Armenian Dram", flag: "am", rate: 4.881, symbol: "֏" },
+        ANG: { name: "Neth. Antilles Guilder", flag: "cw", rate: 0.0205, symbol: "ƒ" }, AOA: { name: "Angolan Kwanza", flag: "ao", rate: 6.832, symbol: "Kz" },
+        ARS: { name: "Argentine Peso", flag: "ar", rate: 10.456, symbol: "$" }, AUD: { name: "Australian Dollar", flag: "au", rate: 0.017, symbol: "$" }, 
+        AWG: { name: "Aruban Florin", flag: "aw", rate: 0.0205, symbol: "ƒ" }, AZN: { name: "Azerbaijani Manat", flag: "az", rate: 0.0192, symbol: "₼" },
+        BAM: { name: "Bosnia-Herz. Conv. Mark", flag: "ba", rate: 0.0189, symbol: "KM" }, BBD: { name: "Barbadian Dollar", flag: "bb", rate: 0.0226, symbol: "$" }, 
+        BDT: { name: "Bangladeshi Taka", flag: "bd", rate: 1.321, symbol: "৳" }, BGN: { name: "Bulgarian Lev", flag: "bg", rate: 0.0189, symbol: "лв" }, 
+        BHD: { name: "Bahraini Dinar", flag: "bh", rate: 0.0042, symbol: ".د.ب" }, BIF: { name: "Burundian Franc", flag: "bi", rate: 32.115, symbol: "FBu" }, 
+        BMD: { name: "Bermudian Dollar", flag: "bm", rate: 0.0113, symbol: "$" }, BND: { name: "Brunei Dollar", flag: "bn", rate: 0.0151, symbol: "$" }, 
+        BOB: { name: "Bolivian Boliviano", flag: "bo", rate: 0.0784, symbol: "Bs." }, BRL: { name: "Brazilian Real", flag: "br", rate: 0.063, symbol: "R$" }, 
+        BSD: { name: "Bahamian Dollar", flag: "bs", rate: 0.0113, symbol: "$" }, BTN: { name: "Bhutanese Ngultrum", flag: "bt", rate: 1.0, symbol: "Nu." }, 
+        BWP: { name: "Botswana Pula", flag: "bw", rate: 0.155, symbol: "P" }, BYN: { name: "Belarusian Ruble", flag: "by", rate: 0.0366, symbol: "Br" }, 
+        BZD: { name: "Belize Dollar", flag: "bz", rate: 0.0226, symbol: "BZ$" },
+        CAD: { name: "Canadian Dollar", flag: "ca", rate: 0.015, symbol: "$" }, CDF: { name: "Congolese Franc", flag: "cd", rate: 31.332, symbol: "FC" },
+        CHF: { name: "Swiss Franc", flag: "ch", rate: 0.010, symbol: "CHF" }, CLP: { name: "Chilean Peso", flag: "cl", rate: 9.352, symbol: "$" },
+        COP: { name: "Colombian Peso", flag: "co", rate: 44.512, symbol: "$" },
+        CRC: { name: "Costa Rican Colón", flag: "cr", rate: 6.001, symbol: "₡" }, CUP: { name: "Cuban Peso", flag: "cu", rate: 0.271, symbol: "$MN" }, 
+        CVE: { name: "Cape Verde Escudo", flag: "cv", rate: 1.056, symbol: "Esc" }, CZK: { name: "Czech Koruna", flag: "cz", rate: 0.237, symbol: "Kč" },
+        DJF: { name: "Djiboutian Franc", flag: "dj", rate: 2.008, symbol: "Fdj" }, DKK: { name: "Danish Krone", flag: "dk", rate: 0.072, symbol: "kr" }, 
+        DOP: { name: "Dominican Peso", flag: "do", rate: 0.648, symbol: "RD$" }, DZD: { name: "Algerian Dinar", flag: "dz", rate: 1.512, symbol: "د.ج" },
+        EGP: { name: "Egyptian Pound", flag: "eg", rate: 0.528, symbol: "E£" }, ERN: { name: "Eritrean Nakfa", flag: "er", rate: 0.169, symbol: "Nfk" }, 
+        ETB: { name: "Ethiopian Birr", flag: "et", rate: 0.655, symbol: "Br" }, 
+        FJD: { name: "Fiji Dollar", flag: "fj", rate: 0.025, symbol: "FJ$" }, FKP: { name: "Falkland Islands Pound", flag: "fk", rate: 0.0083, symbol: "£" },
+        GBP: { name: "British Pound", flag: "gb", rate: 0.0083, symbol: "£" }, GEL: { name: "Georgian Lari", flag: "ge", rate: 0.030, symbol: "₾" }, 
+        GHS: { name: "Ghanaian Cedi", flag: "gh", rate: 0.147, symbol: "GH₵" }, GIP: { name: "Gibraltar Pound", flag: "gi", rate: 0.0083, symbol: "£" }, 
+        GMD: { name: "Gambian Dalasi", flag: "gm", rate: 0.772, symbol: "D" }, GNF: { name: "Guinean Franc", flag: "gn", rate: 96.611, symbol: "FG" }, 
+        GTQ: { name: "Guatemalan Quetzal", flag: "gt", rate: 0.087, symbol: "Q" }, GYD: { name: "Guyanese Dollar", flag: "gy", rate: 2.348, symbol: "GY$" },
+        HKD: { name: "Hong Kong Dollar", flag: "hk", rate: 0.088, symbol: "HK$" }, HNL: { name: "Honduran Lempira", flag: "hn", rate: 0.279, symbol: "L" }, 
+        HRK: { name: "Croatian Kuna (Old)", flag: "hr", rate: 0.0729, symbol: "kn" }, HTG: { name: "Haitian Gourde", flag: "ht", rate: 1.502, symbol: "G" }, 
+        HUF: { name: "Hungarian Forint", flag: "hu", rate: 3.518, symbol: "Ft" },
+        IDR: { name: "Indonesian Rupiah", flag: "id", rate: 178.34, symbol: "Rp" }, ILS: { name: "Israeli New Shekel", flag: "il", rate: 0.042, symbol: "₪" }, 
+        IMP: { name: "Isle of Man Pound", flag: "im", rate: 0.0083, symbol: "£" }, 
+        IQD: { name: "Iraqi Dinar", flag: "iq", rate: 14.802, symbol: "ع.د" }, IRR: { name: "Iranian Rial", flag: "ir", rate: 474.31, symbol: "﷼" },
+        ISK: { name: "Icelandic Króna", flag: "is", rate: 1.543, symbol: "kr" },
+        JEP: { name: "Jersey Pound", flag: "je", rate: 0.0083, symbol: "£" }, JMD: { name: "Jamaican Dollar", flag: "jm", rate: 1.761, symbol: "J$" }, 
+        JOD: { name: "Jordanian Dinar", flag: "jo", rate: 0.0080, symbol: "JD" }, JPY: { name: "Japanese Yen", flag: "jp", rate: 1.63, symbol: "¥" },
+        KES: { name: "Kenyan Shilling", flag: "ke", rate: 1.623, symbol: "KSh" }, KGS: { name: "Kyrgyzstani Som", flag: "kg", rate: 0.887, symbol: "с" }, 
+        KHR: { name: "Cambodian Riel", flag: "kh", rate: 46.124, symbol: "៛" }, KMF: { name: "Comorian Franc", flag: "km", rate: 4.757, symbol: "CF" }, 
+        KPW: { name: "North Korean Won", flag: "kp", rate: 10.166, symbol: "₩" }, KRW: { name: "South Korean Won", flag: "kr", rate: 15.07, symbol: "₩" }, 
+        KWD: { name: "Kuwaiti Dinar", flag: "kw", rate: 0.0035, symbol: "KD" }, KYD: { name: "Cayman Islands Dollar", flag: "ky", rate: 0.0092, symbol: "CI$" }, 
+        KZT: { name: "Kazakhstani Tenge", flag: "kz", rate: 4.960, symbol: "₸" },
+        LAK: { name: "Lao Kip", flag: "la", rate: 292.05, symbol: "₭" }, LBP: { name: "Lebanese Pound", flag: "lb", rate: 152.09, symbol: "L£" },
+        LKR: { name: "Sri Lankan Rupee", flag: "lk", rate: 3.578, symbol: "Rs" }, LRD: { name: "Liberian Dollar", flag: "lr", rate: 1.748, symbol: "L$" },
+        LSL: { name: "Lesotho Loti", flag: "ls", rate: 0.208, symbol: "L" }, LYD: { name: "Libyan Dinar", flag: "ly", rate: 0.054, symbol: "LD" },
+        MAD: { name: "Moroccan Dirham", flag: "ma", rate: 0.114, symbol: "DH" }, MDL: { name: "Moldovan Leu", flag: "md", rate: 0.202, symbol: "L" },
+        MGA: { name: "Malagasy Ariary", flag: "mg", rate: 50.811, symbol: "Ar" }, MKD: { name: "Macedonian Denar", flag: "mk", rate: 0.589, symbol: "ден" },
+        MMK: { name: "Myanmar Kyat", flag: "mm", rate: 23.513, symbol: "K" }, MNT: { name: "Mongolian Tögrög", flag: "mn", rate: 40.803, symbol: "₮" },
+        MOP: { name: "Macanese Pataca", flag: "mo", rate: 0.091, symbol: "MOP$" }, MRU: { name: "Mauritanian Ouguiya", flag: "mr", rate: 4.545, symbol: "UM" }, 
+        MUR: { name: "Mauritian Rupee", flag: "mu", rate: 0.528, symbol: "Rs" }, MVR: { name: "Maldivian Rufiyaa", flag: "mv", rate: 0.174, symbol: "Rf" },
+        MWK: { name: "Malawian Kwacha", flag: "mw", rate: 19.467, symbol: "MK" }, MXN: { name: "Mexican Peso", flag: "mx", rate: 0.204, symbol: "$" },
+        MYR: { name: "Malaysian Ringgit", flag: "my", rate: 0.052, symbol: "RM" }, MZN: { name: "Mozambican Metical", flag: "mz", rate: 0.718, symbol: "MT" },
+        NAD: { name: "Namibian Dollar", flag: "na", rate: 0.208, symbol: "$" }, NGN: { name: "Nigerian Naira", flag: "ng", rate: 10.421, symbol: "₦" },
+        NIO: { name: "Nicaraguan Córdoba", flag: "ni", rate: 0.413, symbol: "C$" }, NOK: { name: "Norwegian Krone", flag: "no", rate: 0.126, symbol: "kr" },
+        NPR: { name: "Nepalese Rupee", flag: "np", rate: 1.600, symbol: "Rs" }, NZD: { name: "New Zealand Dollar", flag: "nz", rate: 0.018, symbol: "$" },
+        OMR: { name: "Omani Rial", flag: "om", rate: 0.0043, symbol: "ر.ع." },
+        PAB: { name: "Panamanian Balboa (Uses USD)", flag: "pa", rate: 0.0113, symbol: "B/." }, PEN: { name: "Peruvian Sol", flag: "pe", rate: 0.043, symbol: "S/" }, 
+        PGK: { name: "Papua New Guinean Kina", flag: "pg", rate: 0.044, symbol: "K" }, PHP: { name: "Philippine Peso", flag: "ph", rate: 0.638, symbol: "₱" },
+        PKR: { name: "Pakistani Rupee", flag: "pk", rate: 3.109, symbol: "Rs" }, PLN: { name: "Polish Złoty", flag: "pl", rate: 0.049, symbol: "zł" }, 
+        PYG: { name: "Paraguayan Guaraní", flag: "py", rate: 82.502, symbol: "₲" },
+        QAR: { name: "Qatari Rial", flag: "qa", rate: 0.0411, symbol: "QR" },
+        RON: { name: "Romanian Leu", flag: "ro", rate: 0.047, symbol: "lei" }, RSD: { name: "Serbian Dinar", flag: "rs", rate: 1.259, symbol: "дин" }, 
+        RWF: { name: "Rwandan Franc", flag: "rw", rate: 14.881, symbol: "RF" },
+        SAR: { name: "Saudi Riyal", flag: "sa", rate: 0.0425, symbol: "SR" }, SBD: { name: "Solomon Islands Dollar", flag: "sb", rate: 0.094, symbol: "SI$" }, 
+        SCR: { name: "Seychellois Rupee", flag: "sc", rate: 0.155, symbol: "SR" }, SDG: { name: "Sudanese Pound", flag: "sd", rate: 6.832, symbol: "SDG" }, 
+        SEK: { name: "Swedish Krona", flag: "se", rate: 0.124, symbol: "kr" }, SGD: { name: "Singapore Dollar", flag: "sg", rate: 0.0152, symbol: "$" }, 
+        SHP: { name: "Saint Helena Pound", flag: "sh", rate: 0.0083, symbol: "£" }, SLL: { name: "Sierra Leonean Leone", flag: "sl", rate: 279.11, symbol: "Le" }, 
+        SOS: { name: "Somali Shilling", flag: "so", rate: 6.452, symbol: "Sh" }, SRD: { name: "Surinamese Dollar", flag: "sr", rate: 0.428, symbol: "$" }, 
+        SSP: { name: "South Sudanese Pound", flag: "ss", rate: 14.802, symbol: "£" }, STN: { name: "São Tomé Dobra", flag: "st", rate: 254.41, symbol: "Db" }, 
+        SVC: { name: "Salvadoran Colón (Uses USD)", flag: "sv", rate: 0.0988, symbol: "₡" }, SYP: { name: "Syrian Pound", flag: "sy", rate: 28.513, symbol: "£S" }, 
+        SZL: { name: "Eswatini Lilangeni", flag: "sz", rate: 0.208, symbol: "L" },
+        THB: { name: "Thai Baht", flag: "th", rate: 0.413, symbol: "฿" }, TJS: { name: "Tajikistani Somoni", flag: "tj", rate: 0.124, symbol: "ЅМ" },
+        TMT: { name: "Turkmenistan Manat", flag: "tm", rate: 0.0396, symbol: "m" }, TND: { name: "Tunisian Dinar", flag: "tn", rate: 0.0354, symbol: "د.ت" },
+        TOP: { name: "Tongan Pa'anga", flag: "to", rate: 0.027, symbol: "T$" }, TRY: { name: "Turkish Lira", flag: "tr", rate: 0.370, symbol: "₺" },
+        TTD: { name: "Trinidad Dollar", flag: "tt", rate: 0.076, symbol: "TT$" }, TWD: { name: "New Taiwan Dollar", flag: "tw", rate: 0.366, symbol: "NT$" },
+        TZS: { name: "Tanzanian Shilling", flag: "tz", rate: 28.981, symbol: "Sh" },
+        UAH: { name: "Ukrainian Hryvnia", flag: "ua", rate: 0.448, symbol: "₴" }, UGX: { name: "Ugandan Shilling", flag: "ug", rate: 42.661, symbol: "USh" },
+        UYU: { name: "Uruguayan Peso", flag: "uy", rate: 0.447, symbol: "$" }, UZS: { name: "Uzbekistan Som", flag: "uz", rate: 142.06, symbol: "лв" },
+        VES: { name: "Venezuelan Bolívar Soberano", flag: "ve", rate: 0.413, symbol: "Bs.S" }, VND: { name: "Vietnamese Đồng", flag: "vn", rate: 280.99, symbol: "₫" },
+        VUV: { name: "Vanuatu Vatu", flag: "vu", rate: 1.341, symbol: "VT" },
+        WST: { name: "Samoan Tala", flag: "ws", rate: 0.030, symbol: "WS$" },
+        XAF: { name: "CFA Franc BEAC", flag: "cf", rate: 6.362, symbol: "FCFA" }, XCD: { name: "East Caribbean Dollar", flag: "vc", rate: 0.0305, symbol: "EC$" },
+        XOF: { name: "CFA Franc BCEAO", flag: "bj", rate: 6.362, symbol: "CFA" }, XPF: { name: "CFP Franc", flag: "pf", rate: 1.155, symbol: "CFP" },
+        YER: { name: "Yemeni Rial", flag: "ye", rate: 2.831, symbol: "﷼" },
+        ZAR: { name: "South African Rand", flag: "za", rate: 0.208, symbol: "R" }, ZMW: { name: "Zambian Kwacha", flag: "zm", rate: 0.283, symbol: "ZK" }, 
+        ZWL: { name: "Zimbabwe Dollar (2019)", flag: "zw", rate: 3.632, symbol: "Z$" }
+    };
+
+    const sortedCurrencies = Object.keys(currencies).sort((a, b) => {
+        const hashGroup = ['INR', 'USD', 'EUR', 'CNY', 'RUB'];
+        const aInHash = hashGroup.includes(a);
+        const bInHash = hashGroup.includes(b);
+        if (aInHash && !bInHash) return -1;
+        if (!aInHash && bInHash) return 1;
+        if (aInHash && bInHash) return hashGroup.indexOf(a) - hashGroup.indexOf(b); 
+        const aName = currencies[a].name.toLowerCase();
+        const bName = currencies[b].name.toLowerCase();
+        if (aName < bName) return -1;
+        if (aName > bName) return 1;
+        return 0; 
+    });
+
+    const alphabetIndexLetters = ['#'];
+    sortedCurrencies.forEach(code => {
+        if (!['INR', 'USD', 'EUR', 'CNY', 'RUB'].includes(code)) {
+            const firstLetter = currencies[code].name[0].toUpperCase();
+            if (!alphabetIndexLetters.includes(firstLetter)) {
+                alphabetIndexLetters.push(firstLetter);
+            }
+        }
+    });
+    
+    function updateCursor() {
+        fromValue.classList.remove('cursor-visible');
+        toValue.classList.remove('cursor-visible');
+        if (currentMode === 2) {
+            if (activeBox === 'from') {
+                fromValue.classList.add('cursor-visible');
+            } else {
+                toValue.classList.add('cursor-visible');
+            }
+        }
+    }
+
+    // **NEW FUNCTION: To initialize/re-initialize all currency event listeners**
+    function initializeCurrencyConverterListeners() {
+        // Remove existing listeners to prevent duplicates
+        fromBox.removeEventListener('click', fromBoxClick);
+        toBox.removeEventListener('click', toBoxClick);
+        kebabMenu.removeEventListener('click', kebabMenuClick);
+
+        // Add correct box click listeners
+        fromBox.addEventListener('click', fromBoxClick);
+        toBox.addEventListener('click', toBoxClick);
+
+        // Add Kebab menu listeners
+        kebabMenu.addEventListener('click', kebabMenuClick);
+        document.addEventListener('click', documentClickForMenu);
+
+        // Add Currency Selector Click Listeners
+        fromBox.querySelector('.currency-info').removeEventListener('click', openFromCurrencyList);
+        toBox.querySelector('.currency-info').removeEventListener('click', openToCurrencyList);
+        
+        fromBox.querySelector('.currency-info').addEventListener('click', openFromCurrencyList);
+        toBox.querySelector('.currency-info').addEventListener('click', openToCurrencyList);
+    }
+    
+    // Wrapper functions for clearer code
+    const fromBoxClick = () => setActiveBox('from');
+    const toBoxClick = () => setActiveBox('to');
+    const kebabMenuClick = (e) => {
+        dropdownMenu.classList.toggle('show');
+        e.stopPropagation(); 
+    };
+    const documentClickForMenu = (e) => {
+        if (dropdownMenu.classList.contains('show') && !dropdownMenu.contains(e.target) && e.target !== kebabMenu) {
+            dropdownMenu.classList.remove('show');
+        }
+    };
+    const openFromCurrencyList = () => openCurrencyList('from');
+    const openToCurrencyList = () => openCurrencyList('to');
+
+
+    function setActiveBox(box) {
+        activeBox = box;
+        fromBox.classList.remove('active');
+        toBox.classList.remove('active');
+        if (box === 'from') {
+            fromBox.classList.add('active');
+        } else {
+            toBox.classList.add('active');
+        }
+        updateCursor(); 
+    }
+
+    function convert(amount, fromCode, toCode) {
+        if (fromCode === toCode) return amount;
+        if (parseFloat(amount) === 0) return "0";
+        const fromRate = currencies[fromCode].rate;
+        const toRate = currencies[toCode].rate;
+        const result = (parseFloat(amount) / fromRate) * toRate; 
+        return result.toFixed(4).replace(/\.?0+$/, "");
+    }
+
+    function updateUI() {
+        const currentFromCode = fromCode.textContent;
+        const currentToCode = toCode.textContent;
+        
+        if (activeBox === 'from') {
+            toAmount = convert(fromAmount, currentFromCode, currentToCode);
+        } else {
+            fromAmount = convert(toAmount, currentToCode, currentFromCode); 
+        }
+
+        fromValue.textContent = fromAmount || "0";
+        toValue.textContent = toAmount || "0";
+    }
+
+    function handleKey(key) {
+        let currentAmount = activeBox === 'from' ? fromAmount : toAmount;
+        
+        if (key === 'AC') {
+            fromAmount = '0';
+            toAmount = '0';
+        } else if (key === 'DEL') {
+            currentAmount = currentAmount.slice(0, -1) || '0';
+            if (activeBox === 'from') {
+                fromAmount = currentAmount;
+            } else {
+                toAmount = currentAmount;
+            }
+        } else if (key === '.') {
+            if (!currentAmount.includes('.')) {
+                currentAmount += '.';
+            }
+            if (activeBox === 'from') {
+                fromAmount = currentAmount;
+            } else {
+                toAmount = currentAmount;
+            }
+        } else if (key === '00') {
+            if (currentAmount === '0' || currentAmount === '') {
+                currentAmount = '0';
+            } else {
+                currentAmount += '00';
+            }
+            if (activeBox === 'from') {
+                fromAmount = currentAmount;
+            } else {
+                toAmount = currentAmount;
+            }
+        } else {
+            if (currentAmount === '0') {
+                currentAmount = key;
+            } else {
+                currentAmount += key;
+            }
+            if (activeBox === 'from') {
+                fromAmount = currentAmount;
+            } else {
+                toAmount = currentAmount;
+            }
+        }
+
+        const parts = currentAmount.split('.');
+        if (parts.length > 1 && parts[1].length > 4) {
+            currentAmount = parts[0] + '.' + parts[1].slice(0, 4);
+            if (activeBox === 'from') {
+                fromAmount = currentAmount;
+            } else {
+                toAmount = currentAmount;
+            }
+        }
+
+        updateUI();
+    }
+
+    function openCurrencyList(target) {
+        targetCurrencyToUpdate = target; 
+        currencyListModal.classList.add('show');
+        currencySearch.value = '';
+        renderCurrencyList();
+        fromValue.classList.remove('cursor-visible');
+        toValue.classList.remove('cursor-visible');
+    }
+
+    function closeCurrencyList() {
+        currencyListModal.classList.remove('show');
+        currencySearch.value = '';
+        targetCurrencyToUpdate = null;
+        // **FIX: Re-initialize to restore cursor logic**
+        updateCursor(); 
+    }
+
+    function selectCurrency(code) {
+        const currency = currencies[code];
+        
+        if (targetCurrencyToUpdate === 'from') {
+            fromCode.textContent = code;
+            fromFlag.src = `https://flagcdn.com/w40/${currency.flag}.png`;
+            fromName.textContent = currency.name;
+            fromSymbol.textContent = currency.symbol;
+        } else if (targetCurrencyToUpdate === 'to') {
+            toCode.textContent = code;
+            toFlag.src = `https://flagcdn.com/w40/${currency.flag}.png`;
+            toName.textContent = currency.name;
+            toSymbol.textContent = currency.symbol;
+        }
+
+        closeCurrencyList();
+        updateUI();
+    }
+
+    function renderCurrencyList(filter = '') {
+        currencyListContent.innerHTML = '';
+        alphaIndex.innerHTML = '';
+        
+        let currentAlphaHeader = null;
+        let filteredCurrencies = [];
+
+        if (filter) {
+            const lowerFilter = filter.toLowerCase();
+            filteredCurrencies = sortedCurrencies.filter(code => 
+                currencies[code].name.toLowerCase().includes(lowerFilter) || 
+                code.toLowerCase().includes(lowerFilter)
+            );
+        } else {
+            filteredCurrencies = sortedCurrencies;
+        }
+
+        filteredCurrencies.forEach(code => {
+            const currency = currencies[code];
+            const name = currency.name;
+            const isHashGroup = ['INR', 'USD', 'EUR', 'CNY', 'RUB'].includes(code);
+            const firstLetter = isHashGroup ? '#' : name[0].toUpperCase();
+
+            if (firstLetter !== currentAlphaHeader) {
+                currentAlphaHeader = firstLetter;
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'list-alpha-header';
+                headerDiv.id = `alpha-${currentAlphaHeader}`; 
+                headerDiv.textContent = currentAlphaHeader === '#' ? 'Popular Currencies' : currentAlphaHeader;
+                currencyListContent.appendChild(headerDiv);
+
+                const alphaLink = document.createElement('a');
+                alphaLink.href = `#alpha-${currentAlphaHeader}`;
+                alphaLink.textContent = currentAlphaHeader;
+                alphaIndex.appendChild(alphaLink);
+            }
+
+            const listItem = document.createElement('div');
+            listItem.className = 'currency-list-item';
+            listItem.setAttribute('onclick', `selectCurrency('${code}')`);
+            listItem.innerHTML = `
+                <div class="list-item-info">
+                <img src="https://flagcdn.com/w40/${currency.flag}.png" alt="${name} flag">
+                <div class="list-item-text">
+                    <div class="list-item-name">${name}</div>
+                    <div class="list-item-code">${code} (${currency.symbol})</div>
+                </div>
+                </div>
+            `;
+            currencyListContent.appendChild(listItem);
+        });
+        
+        alphaIndex.addEventListener('click', function(e) {
+            if (e.target.tagName === 'A') {
+                e.preventDefault();
+                const targetId = e.target.getAttribute('href').substring(1);
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    currencyListContent.scrollTo({
+                        top: targetElement.offsetTop - currencyListContent.offsetTop,
+                        behavior: 'smooth'
+                    });
+                }
+            }
+        });
+
+        if (filter) {
+            alphaIndex.style.display = 'none';
+        } else {
+            alphaIndex.style.display = 'flex';
+        }
+    }
+
+    function filterCurrencies() {
+        renderCurrencyList(currencySearch.value.trim());
+    }
+    
+    // --- FINANCE CALCULATOR LOGIC (MODE 3) ---
+    
+    // NOTE: HTML IDs for Finance Calculator were generic (emi, si, ci, etc.). 
+    // To avoid conflict with the main calculator or other sections, I have renamed 
+    // the IDs in the HTML to include "_Finance" (e.g., loanAmount -> loanAmount_Finance, 
+    // emiResult -> emiResult_Finance) and updated the JS functions accordingly.
+
+    function showFinanceTab(tabId, clickedButton) {
+        // Hide all calculator tabs within the finance section
+        document.querySelectorAll('#finance-section .calculator').forEach(c => c.classList.remove('active'));
+        // Deactivate all tab buttons
+        document.querySelectorAll('#finance-section .tab-btn').forEach(b => b.classList.remove('active'));
+        
+        // Show the target tab and activate the clicked button
+        document.getElementById(tabId).classList.add('active');
+        if (clickedButton && clickedButton.classList) {
+            clickedButton.classList.add('active');
+        } else {
+            // Find the correct button if the function was called from toggleMode
+            document.querySelector(`#finance-section button[onclick*="'${tabId}'"]`).classList.add('active');
+        }
+    }
+
+    // EMI Calculation (Renamed to avoid conflict)
+    function calculateEMI_Finance() {
+        let P = parseFloat(document.getElementById("loanAmount").value);
+        let R = parseFloat(document.getElementById("interestRate").value);
+        let N = parseFloat(document.getElementById("loanTenure").value);
+
+        const resultElement = document.getElementById("emiResult_Finance");
+
+        if (isNaN(P) || isNaN(R) || isNaN(N) || P<=0 || R<=0 || N<=0) {
+            resultElement.innerHTML = "<p>Please enter valid positive numbers.</p>";
+            return;
+        }
+
+        let monthlyRate = R / 12 / 100;
+        let months = N * 12;
+        let emi = P * monthlyRate * Math.pow(1 + monthlyRate, months) / (Math.pow(1 + monthlyRate, months) - 1);
+        let totalPayment = emi * months;
+        let totalInterest = totalPayment - P;
+
+        resultElement.innerHTML = `
+            <h3>EMI Results</h3>
+            <p><b>Monthly EMI:</b> ₹${emi.toFixed(2)}</p>
+            <p><b>Total Interest:</b> ₹${totalInterest.toFixed(2)}</p>
+            <p><b>Total Payment:</b> ₹${totalPayment.toFixed(2)}</p>
+        `;
+    }
+
+    // Simple Interest (Renamed to avoid conflict)
+    function calculateSI_Finance() {
+        let P = parseFloat(document.getElementById("siPrincipal").value);
+        let R = parseFloat(document.getElementById("siRate").value);
+        let T = parseFloat(document.getElementById("siTime").value);
+        
+        const resultElement = document.getElementById("siResult_Finance");
+
+        if (isNaN(P) || isNaN(R) || isNaN(T) || P<=0 || R<=0 || T<=0) {
+            resultElement.innerHTML = "<p>Please enter valid positive numbers.</p>";
+            return;
+        }
+
+        let si = (P * R * T) / 100;
+        let total = P + si;
+
+        resultElement.innerHTML = `
+            <h3>Simple Interest Results</h3>
+            <p><b>Interest:</b> ₹${si.toFixed(2)}</p>
+            <p><b>Total Amount:</b> ₹${total.toFixed(2)}</p>
+        `;
+    }
+
+    // Compound Interest (Renamed to avoid conflict)
+    function calculateCI_Finance() {
+        let P = parseFloat(document.getElementById("ciPrincipal").value);
+        let R = parseFloat(document.getElementById("ciRate").value);
+        let T = parseFloat(document.getElementById("ciTime").value);
+        let n = parseInt(document.getElementById("ciFreq").value);
+        
+        const resultElement = document.getElementById("ciResult_Finance");
+
+        if (isNaN(P) || isNaN(R) || isNaN(T) || isNaN(n) || P<=0 || R<=0 || T<=0) {
+            resultElement.innerHTML = "<p>Please enter valid positive numbers.</p>";
+            return;
+        }
+
+        // Formula: A = P (1 + R/n)^(nt)
+        let amount = P * Math.pow((1 + ((R / 100) / n)), n * T);
+        let ci = amount - P;
+
+        resultElement.innerHTML = `
+            <h3>Compound Interest Results</h3>
+            <p><b>Compound Interest:</b> ₹${ci.toFixed(2)}</p>
+            <p><b>Total Amount:</b> ₹${amount.toFixed(2)}</p>
+        `;
+    }
+    
+</script>
+
+</body>
+</html>
